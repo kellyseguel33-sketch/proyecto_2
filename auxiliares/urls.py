@@ -1,0 +1,6 @@
+urls_posts = 'https://jsonplaceholder.typicode.com/posts'
+urls_comments = 'https://jsonplaceholder.typicode.com/comments' 
+urls_albums = 'https://jsonplaceholder.typicode.com/albums'
+urls_photos = 'https://jsonplaceholder.typicode.com/photos'
+urls_todos = 'https://jsonplaceholder.typicode.com/todos'
+urls_users = 'https://jsonplaceholder.typicode.com/users'
