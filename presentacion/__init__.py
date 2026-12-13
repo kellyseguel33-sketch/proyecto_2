@@ -1,8 +1,3 @@
-from presentacion.menu_app import (
-    cargar_menu_principal
-)
-
-
 from presentacion.presentacion_posts import (
     obtener_posts,
     obtener_post_por_id,

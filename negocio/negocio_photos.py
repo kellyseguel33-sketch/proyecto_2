@@ -1,93 +1,75 @@
-import requests
 from prettytable import PrettyTable
 
-from auxiliares.urls import photos_url
+from negocio import (
+    get_photos,
+    get_photo_by_id,
+    post_photo,
+    update_photo,
+    delete_photo,
+)
 
 
-def _respuesta_exitosa(respuesta):
-    return 200 <= respuesta.status_code < 300
+def _solicitar_entero(mensaje):
+    while True:
+        try:
+            return int(input(mensaje))
+        except ValueError:
+            print('Ingrese un número entero válido.')
 
 
-def get_photos(tabla: PrettyTable):
-    respuesta = requests.get(photos_url)
-
-    if _respuesta_exitosa(respuesta) and respuesta.content:
-        tabla.field_names = ['Id', 'Id Álbum', 'Título', 'URL', 'Miniatura']
-        tabla.max_width = {
-            'Id': 10,
-            'Id Álbum': 10,
-            'Título': 30,
-            'URL': 35,
-            'Miniatura': 35,
-        }
-
-        for photo in respuesta.json():
-            tabla.add_row([
-                photo['id'],
-                photo['albumId'],
-                photo['title'],
-                photo['url'],
-                photo['thumbnailUrl'],
-            ])
-    elif _respuesta_exitosa(respuesta):
-        print('La API no devolvió fotos.')
-    else:
-        print('No se pudieron obtener las fotos.')
-
-    return tabla
+def _solicitar_id_photo():
+    while True:
+        id_photo = _solicitar_entero('Ingrese ID de la foto [1-5000]: ')
+        if 1 <= id_photo <= 5000:
+            return id_photo
+        print('El ID de la foto debe estar entre 1 y 5000.')
 
 
-def get_photo_by_id(photo_id):
-    respuesta = requests.get(f'{photos_url}/{photo_id}')
+def obtener_photos():
+    tabla_photos = PrettyTable()
+    tabla_photos = get_photos(tabla_photos)
 
-    if _respuesta_exitosa(respuesta) and respuesta.content:
-        return respuesta.json()
-    if _respuesta_exitosa(respuesta):
-        print(f'La API no devolvió la foto {photo_id}.')
-    else:
-        print(f'No se pudo obtener la foto {photo_id}.')
-
-    return None
+    if len(tabla_photos.rows) > 0:
+        print(tabla_photos)
 
 
-def post_photo(album_id, title, url, thumbnail_url):
-    photo = {
-        'albumId': album_id,
-        'title': title,
-        'url': url,
-        'thumbnailUrl': thumbnail_url,
-    }
-    respuesta = requests.post(photos_url, json=photo)
+def obtener_photo_por_id():
+    id_photo = _solicitar_id_photo()
+    photo = get_photo_by_id(id_photo)
+    if photo is None:
+        return
 
-    if _respuesta_exitosa(respuesta):
-        print('Foto creada con éxito:')
-        if respuesta.content:
-            print(f'Info de la foto: {respuesta.json()}')
-    else:
-        print('No se pudo crear la foto.')
-
-
-def update_photo(photo_id, album_id, title, url, thumbnail_url):
-    photo = {
-        'albumId': album_id,
-        'title': title,
-        'url': url,
-        'thumbnailUrl': thumbnail_url,
-    }
-    respuesta = requests.put(f'{photos_url}/{photo_id}', json=photo)
-
-    if _respuesta_exitosa(respuesta):
-        print('Foto actualizada con éxito:')
-        if respuesta.content:
-            print(f'Info de la foto: {respuesta.json()}')
-    else:
-        print('No se pudo actualizar la foto.')
+    tabla_photo = PrettyTable()
+    tabla_photo.field_names = ['Id', 'Id Álbum', 'Título', 'URL', 'Miniatura']
+    tabla_photo.add_row([
+        photo['id'],
+        photo['albumId'],
+        photo['title'],
+        photo['url'],
+        photo['thumbnailUrl'],
+    ])
+    print(tabla_photo)
 
 
-def delete_photo(photo_id):
-    respuesta = requests.delete(f'{photos_url}/{photo_id}')
+def crear_photo():
+    id_album = _solicitar_entero('Ingrese ID del álbum [1-100]: ')
+    titulo = input('Título de la foto: ')
+    url = input('URL de la foto: ')
+    thumbnail_url = input('URL de la miniatura: ')
 
-    if _respuesta_exitosa(respuesta):
-        print(f'Foto {photo_id} eliminada con éxito.')
-    else:
-        print('No se pudo eliminar la foto.')
+    post_photo(id_album, titulo, url, thumbnail_url)
+
+
+def actualizar_photo():
+    id_photo = _solicitar_id_photo()
+    id_album = _solicitar_entero('Ingrese ID del álbum [1-100]: ')
+    titulo = input('Nuevo título de la foto: ')
+    url = input('Nueva URL de la foto: ')
+    thumbnail_url = input('Nueva URL de la miniatura: ')
+
+    update_photo(id_photo, id_album, titulo, url, thumbnail_url)
+
+
+def eliminar_photo():
+    id_photo = _solicitar_id_photo()
+    delete_photo(id_photo)

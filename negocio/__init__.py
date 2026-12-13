@@ -1,5 +1,3 @@
-from negocio.negocio_posts import crear_post,obtener_posts,actualizar_post,eliminar_post
-
 from negocio.negocio_posts import (
     get_posts,
     get_post_by_id,
