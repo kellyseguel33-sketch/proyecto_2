@@ -1,32 +1,83 @@
 import requests
 from prettytable import PrettyTable
-from auxiliares import url_posts
+from auxiliares.urls import posts_url
 
-def crear_post(userId, title, body):
-    url = url_posts
-    publicacion = {"userID": userId, "title": title, 'body': body}
-    response = requests.post(url, json=publicacion)
 
-    print(response.status_code)  
-    print(response.json())
+def _respuesta_exitosa(respuesta):
+    return 200 <= respuesta.status_code < 300
 
-def obtener_posts():
-    respuesta = requests.get(url_posts)
 
-    if respuesta.status_code == 200:
-        publicaciones = respuesta.json()
+def get_posts(tabla: PrettyTable):
+    respuesta = requests.get(posts_url)
 
-        tabla_publicaciones = PrettyTable()
-        tabla_publicaciones.field_names = ['Id','Id Usuario','Título','Contenido']
-        tabla_publicaciones._max_width = {"Id": 3, "Id Usuario": 3, 'Título':30}
-        for pub in publicaciones:
-            tabla_publicaciones.add_row([pub['id'], pub['userId'], pub['title'], pub['body']])
-        print(tabla_publicaciones)
+    if _respuesta_exitosa(respuesta) and respuesta.content:
+        tabla.field_names = ['Id', 'Id Usuario', 'Título', 'Contenido']
+        tabla.max_width = {
+            'Id': 10,
+            'Id Usuario': 10,
+            'Título': 30,
+            'Contenido': 100,
+        }
+
+        for post in respuesta.json():
+            tabla.add_row([post['id'], post['userId'], post['title'], post['body']])
+    elif _respuesta_exitosa(respuesta):
+        print('La API no devolvió publicaciones.')
     else:
-        print('Su solicitud no se ha podido procesar...')
+        print('No se pudieron obtener las publicaciones.')
 
-def actualizar_post():
-    pass
+    return tabla
 
-def eliminar_post():
-    pass
+
+def get_post_by_id(post_id):
+    respuesta = requests.get(f'{posts_url}/{post_id}')
+
+    if _respuesta_exitosa(respuesta) and respuesta.content:
+        return respuesta.json()
+    if _respuesta_exitosa(respuesta):
+        print(f'La API no devolvió la publicación {post_id}.')
+    else:
+        print(f'No se pudo obtener la publicación {post_id}.')
+
+    return None
+
+
+def post_posts(user_id, title, body):
+    post = {
+        'userId': user_id,
+        'title': title,
+        'body': body,
+    }
+    respuesta = requests.post(posts_url, json=post)
+
+    if _respuesta_exitosa(respuesta):
+        print('Publicación creada con éxito:')
+        if respuesta.content:
+            print(f'Info de la publicación: {respuesta.json()}')
+    else:
+        print('No se pudo crear la publicación.')
+
+
+def update_post(post_id, user_id, title, body):
+    post = {
+        'userId': user_id,
+        'title': title,
+        'body': body,
+    }
+    respuesta = requests.put(f'{posts_url}/{post_id}', json=post)
+
+    if _respuesta_exitosa(respuesta):
+        print('Publicación actualizada con éxito:')
+        if respuesta.content:
+            print(f'Info de la publicación: {respuesta.json()}')
+    else:
+        print('No se pudo actualizar la publicación.')
+
+
+def delete_post(post_id):
+    respuesta = requests.delete(f'{posts_url}/{post_id}')
+
+    if _respuesta_exitosa(respuesta):
+        print(f'Publicación {post_id} eliminada con éxito.')
+    else:
+        print('No se pudo eliminar la publicación.')

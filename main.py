@@ -1,3 +1,3 @@
-from presentacion import cargar_menu_principal
+from presentacion import menu_principal
 
-cargar_menu_principal()
+menu_principal()
