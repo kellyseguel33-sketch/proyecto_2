@@ -1,4 +1,4 @@
-from prettytable import PrettyTable, HRuleStyle
+from prettytable import PrettyTable
 from negocio import get_posts, get_post_by_id, post_posts, update_post, delete_post
 
 
@@ -19,7 +19,7 @@ def _solicitar_id_post():
 
 
 def obtener_posts():
-    tabla_posts = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_posts = PrettyTable()
     tabla_posts = get_posts(tabla_posts)
 
     if len(tabla_posts.rows) > 0:
@@ -32,7 +32,7 @@ def obtener_post_por_id():
     if post is None:
         return
 
-    tabla_post = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_post = PrettyTable()
     tabla_post.field_names = ['Id', 'Id Usuario', 'Título', 'Contenido']
     tabla_post.add_row([post['id'], post['userId'], post['title'], post['body']])
     print(tabla_post)

@@ -1,4 +1,4 @@
-from prettytable import PrettyTable, HRuleStyle
+from prettytable import PrettyTable
 
 from negocio import (
     get_albums,
@@ -26,7 +26,7 @@ def _solicitar_id_album():
 
 
 def obtener_albums():
-    tabla_albums = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_albums = PrettyTable()
     tabla_albums = get_albums(tabla_albums)
 
     if len(tabla_albums.rows) > 0:
@@ -39,7 +39,7 @@ def obtener_album_por_id():
     if album is None:
         return
 
-    tabla_album = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_album = PrettyTable()
     tabla_album.field_names = ['Id', 'Id Usuario', 'Título']
     tabla_album.add_row([album['id'], album['userId'], album['title']])
     print(tabla_album)

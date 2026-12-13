@@ -1,4 +1,4 @@
-from prettytable import PrettyTable, HRuleStyle
+from prettytable import PrettyTable
 
 from negocio import (
     get_todos,
@@ -36,7 +36,7 @@ def _solicitar_booleano(mensaje):
 
 
 def obtener_todos():
-    tabla_todos = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_todos = PrettyTable()
     tabla_todos = get_todos(tabla_todos)
 
     if len(tabla_todos.rows) > 0:
@@ -49,7 +49,7 @@ def obtener_todo_por_id():
     if todo is None:
         return
 
-    tabla_todo = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_todo = PrettyTable()
     tabla_todo.field_names = ['Id', 'Id Usuario', 'Título', 'Completada']
     tabla_todo.add_row([todo['id'], todo['userId'], todo['title'], todo['completed']])
     print(tabla_todo)

@@ -1,4 +1,4 @@
-from prettytable import PrettyTable, HRuleStyle
+from prettytable import PrettyTable
 
 from negocio import (
     get_users,
@@ -64,7 +64,7 @@ def _solicitar_datos_user(prefijo=''):
 
 
 def obtener_users():
-    tabla_users = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_users = PrettyTable()
     tabla_users = get_users(tabla_users)
 
     if len(tabla_users.rows) > 0:
@@ -81,7 +81,7 @@ def obtener_user_por_id():
     geo = address.get('geo', {})
     company = user.get('company', {})
 
-    tabla_user = PrettyTable(hrules=HRuleStyle.ALL)
+    tabla_user = PrettyTable()
     tabla_user.field_names = [
         'Id',
         'Nombre',
