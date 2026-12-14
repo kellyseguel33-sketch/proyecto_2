@@ -40,4 +40,4 @@ from presentacion.presentacion_users import (
     actualizar_user,
     eliminar_user,
 )
-from proyecto_2.presentacion.menu_api import menu_principal
+from presentacion.menu_api import menu_principal
